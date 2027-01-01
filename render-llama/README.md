@@ -1,179 +1,161 @@
-# Qwen 2.5 0.5B Instruct — OpenAI-Compatible API on Render (Free)
+# Kira — AI Chat, Code & Image API on Render (Free)
 
-Runs **Qwen 2.5 0.5B Instruct (GGUF, Q4_0, ~337 MB)** via **llama.cpp server** on Render's free tier, exposing an OpenAI-compatible `/v1/chat/completions` endpoint.
+**Kira** is an OpenAI-compatible AI stack deployed on Render's free tier. Developed by **Coffin**.
 
-## Live deployment
+| Capability | Model | Endpoint |
+|------------|-------|----------|
+| Chat | Qwen 2.5 0.5B Instruct (served as **kira**) | `https://qwen-model-api.onrender.com/v1` |
+| Code | Qwen 2.5 Coder 0.5B Instruct (served as **kira-coder**) | `https://kira-coder.onrender.com/v1` |
+| Image generation | Free hosted provider (Pollinations) | `POST https://qwen-chat-app-s625.onrender.com/api/image` |
+| Web UI | Chat + Image | `https://qwen-chat-app-s625.onrender.com` |
 
-| Service | URL |
-|---------|-----|
-| Model API base URL | `https://qwen-model-api.onrender.com/v1` |
-| Chat endpoint | `POST https://qwen-model-api.onrender.com/v1/chat/completions` |
-| Models list | `GET https://qwen-model-api.onrender.com/v1/models` |
-| Chat UI | `https://qwen-chat-app-s625.onrender.com` |
+All LLM services run **llama.cpp server** (CPU) as image-backed Render services on the **free plan** (Oregon). Images are built by `.github/workflows/build-images.yml` and pulled from GHCR:
 
-Both services are **image-backed** on Render (free plan, Oregon), pulling public images from GitHub Container Registry:
+- `ghcr.io/arch-demon-2009/qwen-model-api:latest` (generic — serves any GGUF via env vars)
+- `ghcr.io/arch-demon-2009/qwen-chat-app:latest`
 
-- Model image: `ghcr.io/arch-demon-2009/qwen-model-api:latest`
-- App image: `ghcr.io/arch-demon-2009/qwen-chat-app:latest`
+## Model IDs
 
-Images are built automatically by `.github/workflows/build-images.yml` on every push to `main`.
+| ID | Description |
+|----|-------------|
+| `kira` | General chat (Qwen 2.5 0.5B Instruct) |
+| `kira-coder` | Code-focused (Qwen 2.5 Coder 0.5B Instruct) |
 
-To redeploy after a new image is pushed, trigger a deploy on the Render service (API `POST /v1/services/{serviceId}/deploys` or dashboard "Manual Deploy → Deploy latest reference").
+## Using Kira in your other projects
 
-### App environment variables
-
-| Key | Value |
-|-----|-------|
-| `MODEL_API_BASE_URL` | `https://qwen-model-api.onrender.com` |
-| `MODEL_NAME` | `qwen2.5-0.5b` |
-
-`MODEL_API_BASE_URL` may include or omit `/v1`; the proxy normalizes it.
-
-## What's included
-
-```
-render-llama/
-  Dockerfile        # multi-stage: builds llama-server with -j1 (fits 512 MB build)
-  entrypoint.sh     # downloads GGUF model, starts llama-server on $PORT
-  .dockerignore
-docker-compose.yml  # local testing
-render.yaml         # Render blueprint (free web service)
-README.md           # this file
-```
-
-## Why this works on Render free tier
-
-- **Multi-stage Docker build**: compiles `llama-server` with `-j1` (single job) to stay under 512 MB RAM during build, then copies only the binary into a slim runtime image.
-- **Portable CPU flags**: `GGML_NATIVE=OFF`, AVX/AVX2/FMA/F16C on, AVX512 off — safe across Render hosts.
-- **Small model**: Q4_0 quantized Qwen 2.5 0.5B (~337 MB) fits the 512 MB free instance.
-- **OpenAI-compatible**: `llama-server` natively serves `/v1/chat/completions`, `/v1/models`, `/v1/completions`.
-
-## Deploy to Render
-
-### 1. Push to GitHub
-
-```bash
-git add render-llama/ docker-compose.yml render.yaml README.md
-git commit -m "Deploy Qwen 2.5 0.5B Instruct on Render"
-git push origin main
-```
-
-### 2. Create the model service
-
-1. Log in to [render.com](https://render.com).
-2. **New → Web Service** → connect your GitHub repo.
-3. Runtime: **Docker**.
-4. Dockerfile path: `render-llama/Dockerfile`.
-5. Docker context: `render-llama`.
-6. Plan: **Free**.
-7. Region: e.g. Oregon.
-8. Environment variables:
-
-   | Key | Value |
-   |-----|-------|
-   | `MODEL_URL` | `https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf` |
-   | `MODEL_PATH` | `/app/models/Qwen2.5-0.5B-Instruct-Q4_0.gguf` |
-   | `MODEL_ALIAS` | `qwen2.5-0.5b` |
-   | `PORT` | `10000` |
-   | `CTX_SIZE` | `2048` |
-   | `N_GPU_LAYERS` | `0` |
-   | `N_THREADS` | `2` |
-
-9. Click **Create Web Service**.
-
-### 3. Your API Base URL
-
-```
-https://<your-service-name>.onrender.com/v1
-```
-
-Example chat endpoint:
-
-```
-POST https://<your-service-name>.onrender.com/v1/chat/completions
-```
-
-## Using the API
-
-### cURL
-
-```bash
-curl -X POST https://<your-service>.onrender.com/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen2.5-0.5b",
-    "messages": [
-      {"role": "system", "content": "You are a helpful assistant."},
-      {"role": "user", "content": "Say hello in one sentence."}
-    ],
-    "temperature": 0.7,
-    "max_tokens": 100
-  }'
-```
-
-### Python (openai >= 1.0)
+### OpenAI SDK (Python)
 
 ```python
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://<your-service>.onrender.com/v1",
+    base_url="https://qwen-model-api.onrender.com/v1",  # or https://kira-coder.onrender.com/v1
     api_key="not-needed",
 )
 
-completion = client.chat.completions.create(
-    model="qwen2.5-0.5b",
+resp = client.chat.completions.create(
+    model="kira",  # or "kira-coder"
     messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Explain Render in one sentence."},
+        {"role": "system", "content": "You are Kira, a helpful assistant developed by Coffin."},
+        {"role": "user", "content": "Write a Python function to reverse a string."},
     ],
     temperature=0.7,
-    max_tokens=100,
+    max_tokens=256,
 )
-print(completion.choices[0].message.content)
+print(resp.choices[0].message.content)
 ```
 
-### JavaScript / TypeScript (openai)
+### OpenAI SDK (JavaScript / TypeScript)
 
-```typescript
+```ts
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://<your-service>.onrender.com/v1",
+  baseURL: "https://qwen-model-api.onrender.com/v1",
   apiKey: "not-needed",
 });
 
-const completion = await client.chat.completions.create({
-  model: "qwen2.5-0.5b",
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: "Hi!" },
-  ],
+const resp = await client.chat.completions.create({
+  model: "kira",
+  messages: [{ role: "user", content: "Hello Kira!" }],
 });
-
-console.log(completion.choices[0]?.message?.content);
+console.log(resp.choices[0]?.message?.content);
 ```
 
-## Local testing with Docker
+### cURL
 
 ```bash
-docker compose up --build
-# API at http://localhost:10000/v1/chat/completions
+curl -X POST https://qwen-model-api.onrender.com/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kira",
+    "messages": [{"role": "user", "content": "Say hello."}],
+    "max_tokens": 64
+  }'
 ```
 
-## Free-tier limitations
+CORS is enabled (`--cors-origins *` default), so browser-based projects can call the endpoint directly.
 
-| Limitation | Detail |
-|------------|--------|
-| **Spins down** | Service sleeps after ~15 min inactivity; first request after sleep is slow (cold start + model download). |
-| **512 MB RAM** | Q4_0 (~337 MB) fits; use `Q2_K` (~323 MB) if you hit OOM. |
-| **CPU-only** | `N_GPU_LAYERS=0`. |
-| **No auth** | Server does not validate API keys; pass any string. |
-| **Build time** | Compiling llama-server on free tier takes several minutes. |
+### Image generation
 
-## Smaller model (if OOM)
+```bash
+curl -X POST https://qwen-chat-app-s625.onrender.com/api/image \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"a neon cyberpunk city at night","width":512,"height":512}' \
+  --output kira.png
+```
 
-Change `MODEL_URL` / `MODEL_PATH`:
+Or in the browser:
 
-- Q2_K (~323 MB): `https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q2_K.gguf`
-- Q3_K_S (~323 MB): `https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q3_K_S.gguf`
+```ts
+const res = await fetch("https://qwen-chat-app-s625.onrender.com/api/image", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ prompt: "a cozy cabin in the snow", width: 512, height: 512 }),
+});
+const blob = await res.blob();
+const url = URL.createObjectURL(blob); // show in an <img>
+```
+
+If your frontend is on another origin, call the image route from your own backend/proxy, or proxy through your app (the chat app exposes `/api/image`).
+
+## Multi-model setup
+
+Both LLM services use the **same generic image**. A service's model is chosen entirely by env vars:
+
+| Key | Example |
+|-----|---------|
+| `MODEL_URL` | `https://huggingface.co/bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-0.5B-Instruct-Q4_0.gguf` |
+| `MODEL_PATH` | `/app/models/Qwen2.5-Coder-0.5B-Instruct-Q4_0.gguf` |
+| `MODEL_ALIAS` | `kira-coder` |
+| `CTX_SIZE` | `2048` |
+| `N_GPU_LAYERS` | `0` |
+| `N_THREADS` | `2` |
+
+### Add another model (Render API)
+
+Create a new web service from the same image with different `MODEL_URL` / `MODEL_PATH` / `MODEL_ALIAS`:
+
+```bash
+curl -X POST https://api.render.com/v1/services \
+  -H "Authorization: Bearer $RENDER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "web_service",
+    "name": "kira-mini",
+    "ownerId": "<YOUR_OWNER_ID>",
+    "image": { "imagePath": "ghcr.io/arch-demon-2009/qwen-model-api:latest", "ownerId": "<YOUR_OWNER_ID>" },
+    "serviceDetails": { "runtime": "image", "plan": "free", "region": "oregon", "healthCheckPath": "/v1/models" },
+    "envVars": [
+      { "key": "MODEL_URL", "value": "https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_0.gguf" },
+      { "key": "MODEL_PATH", "value": "/app/models/SmolLM2-360M-Instruct-Q4_0.gguf" },
+      { "key": "MODEL_ALIAS", "value": "kira-mini" }
+    ]
+  }'
+```
+
+Then add it to the app's `MODEL_ENDPOINTS` (JSON map of model id → base URL) so the UI/proxy can route to it.
+
+## App environment variables
+
+| Key | Value |
+|-----|-------|
+| `MODEL_API_BASE_URL` | `https://qwen-model-api.onrender.com` |
+| `MODEL_NAME` | `kira` |
+| `MODEL_ENDPOINTS` | `{"kira":"https://qwen-model-api.onrender.com","kira-coder":"https://kira-coder.onrender.com"}` |
+
+`MODEL_API_BASE_URL` may include or omit `/v1`; the proxy normalizes it. If `MODEL_ENDPOINTS` is set, the UI lists every model and routes requests by the `model` field.
+
+## Free-tier limitations (important)
+
+- **512 MB RAM per service**: each service runs exactly one small model. Q4_0 models (~220–340 MB) fit; larger models will OOM. That's why each model gets its own service.
+- **Spins down** after ~15 min idle; first request is slow (cold start + model download).
+- **CPU-only** (`N_GPU_LAYERS=0`). Expect a few tokens/sec.
+- **Image generation is not self-hosted**: Stable Diffusion needs a GPU / >2 GB RAM, which the free tier can't provide. The app proxies image generation to the free Pollinations API. To run SD locally you'd need a paid GPU host.
+
+## Redeploying
+
+1. Push to `main` of the deploy repo → GitHub Actions rebuilds images.
+2. Trigger a deploy on the Render service:
+   - API: `POST https://api.render.com/v1/services/{serviceId}/deploys`
+   - or dashboard: **Manual Deploy → Deploy latest reference**.
