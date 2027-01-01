@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-mkdir -p /app/models
+mkdir -p "$(dirname "$MODEL_PATH")"
 
 if [ ! -f "$MODEL_PATH" ]; then
   echo "Downloading GGUF model from $MODEL_URL ..."
@@ -18,9 +18,9 @@ echo "Starting llama.cpp server on 0.0.0.0:${PORT} (ctx=${CTX_SIZE}, threads=${N
 
 exec /app/llama-server \
   --model "$MODEL_PATH" \
+  --alias "$MODEL_ALIAS" \
   --host 0.0.0.0 \
   --port "${PORT}" \
   --ctx-size "${CTX_SIZE}" \
   --n-gpu-layers "${N_GPU_LAYERS}" \
-  --n-threads "${N_THREADS}" \
-  --embedding
+  --threads "${N_THREADS}"

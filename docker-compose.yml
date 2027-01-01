@@ -7,7 +7,9 @@ services:
       - "10000:10000"
     environment:
       - PORT=10000
-      - MODEL_URL=https://huggingface.co/bartowski/Qwen2.5-0.5B-GGUF/resolve/main/Qwen2.5-0.5B-Q4_K_M.gguf
+      - MODEL_URL=https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf
+      - MODEL_PATH=/app/models/Qwen2.5-0.5B-Instruct-Q4_0.gguf
+      - MODEL_ALIAS=qwen2.5-0.5b
       - CTX_SIZE=2048
       - N_GPU_LAYERS=0
       - N_THREADS=2
@@ -18,4 +20,4 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 90s
+      start_period: 120s
