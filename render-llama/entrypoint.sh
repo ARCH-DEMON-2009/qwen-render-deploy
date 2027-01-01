@@ -23,4 +23,5 @@ exec /app/llama-server \
   --port "${PORT}" \
   --ctx-size "${CTX_SIZE}" \
   --n-gpu-layers "${N_GPU_LAYERS}" \
-  --threads "${N_THREADS}"
+  --threads "${N_THREADS}" \
+  --spec-type none
