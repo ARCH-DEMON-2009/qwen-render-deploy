@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server"
 
-const MODEL_BASE_URL = process.env.MODEL_API_BASE_URL || ""
+const RAW_BASE_URL = (process.env.MODEL_API_BASE_URL || "").replace(/\/+$/, "")
+const MODEL_BASE_URL = RAW_BASE_URL
+const CHAT_ENDPOINT = RAW_BASE_URL.endsWith("/v1")
+  ? `${RAW_BASE_URL}/chat/completions`
+  : `${RAW_BASE_URL}/v1/chat/completions`
 const MODEL_NAME = process.env.MODEL_NAME || "qwen2.5-0.5b"
 
 export async function POST(req: Request) {
@@ -14,7 +18,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json()
 
-    const response = await fetch(`${MODEL_BASE_URL}/v1/chat/completions`, {
+    const response = await fetch(CHAT_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

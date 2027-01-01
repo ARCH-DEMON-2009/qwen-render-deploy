@@ -2,6 +2,33 @@
 
 Runs **Qwen 2.5 0.5B Instruct (GGUF, Q4_0, ~337 MB)** via **llama.cpp server** on Render's free tier, exposing an OpenAI-compatible `/v1/chat/completions` endpoint.
 
+## Live deployment
+
+| Service | URL |
+|---------|-----|
+| Model API base URL | `https://qwen-model-api.onrender.com/v1` |
+| Chat endpoint | `POST https://qwen-model-api.onrender.com/v1/chat/completions` |
+| Models list | `GET https://qwen-model-api.onrender.com/v1/models` |
+| Chat UI | `https://qwen-chat-app-s625.onrender.com` |
+
+Both services are **image-backed** on Render (free plan, Oregon), pulling public images from GitHub Container Registry:
+
+- Model image: `ghcr.io/arch-demon-2009/qwen-model-api:latest`
+- App image: `ghcr.io/arch-demon-2009/qwen-chat-app:latest`
+
+Images are built automatically by `.github/workflows/build-images.yml` on every push to `main`.
+
+To redeploy after a new image is pushed, trigger a deploy on the Render service (API `POST /v1/services/{serviceId}/deploys` or dashboard "Manual Deploy → Deploy latest reference").
+
+### App environment variables
+
+| Key | Value |
+|-----|-------|
+| `MODEL_API_BASE_URL` | `https://qwen-model-api.onrender.com` |
+| `MODEL_NAME` | `qwen2.5-0.5b` |
+
+`MODEL_API_BASE_URL` may include or omit `/v1`; the proxy normalizes it.
+
 ## What's included
 
 ```
