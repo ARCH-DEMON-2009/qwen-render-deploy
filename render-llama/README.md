@@ -4,7 +4,7 @@
 
 | Capability | Model | Endpoint |
 |------------|-------|----------|
-| Chat | Qwen 2.5 0.5B Instruct (uncensored, served as **kira-uncensored**) | `https://kira-uncensored.onrender.com/v1` |
+| Chat | Qwen 2.5 0.5B Instruct (uncensored, served as **kira/kirav1-uncensored**) | `https://api.kira-devs.xyz/v1` |
 | Image generation | Free hosted provider (Pollinations) | `POST https://qwen-chat-app-s625.onrender.com/api/image` |
 | Web UI | Chat + Image | `https://qwen-chat-app-s625.onrender.com` |
 
@@ -17,9 +17,9 @@ The model runs on **llama.cpp server** (CPU-only) as an image-backed Render serv
 
 | ID | Base model | Notes |
 |----|------------|-------|
-| `kira-uncensored` | Qwen2.5-0.5B-Instruct-uncensored (Q4_K_M) | General chat, uncensored instruct fine-tune |
+| `kira/kirav1-uncensored` | Qwen2.5-0.5B-Instruct-uncensored (Q4_K_M) | General chat, uncensored instruct fine-tune |
 
-The served model is **kira-uncensored** only. The chat app injects this system prompt when a request has no `system` message:
+The served model is **kira/kirav1-uncensored** only. The chat app injects this system prompt when a request has no `system` message:
 
 > You are Kira, a helpful AI assistant developed by Coffin.
 
@@ -31,12 +31,12 @@ The served model is **kira-uncensored** only. The chat app injects this system p
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://kira-uncensored.onrender.com/v1",
+    base_url="https://api.kira-devs.xyz/v1",
     api_key="not-needed",
 )
 
 resp = client.chat.completions.create(
-    model="kira-uncensored",
+    model="kira/kirav1-uncensored",
     messages=[
         {"role": "system", "content": "You are Kira, a helpful assistant developed by Coffin."},
         {"role": "user", "content": "Write a Python function to reverse a string."},
@@ -53,12 +53,12 @@ print(resp.choices[0].message.content)
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "https://kira-uncensored.onrender.com/v1",
+  baseURL: "https://api.kira-devs.xyz/v1",
   apiKey: "not-needed",
 });
 
 const resp = await client.chat.completions.create({
-  model: "kira-uncensored",
+  model: "kira/kirav1-uncensored",
   messages: [{ role: "user", content: "Hello Kira!" }],
 });
 console.log(resp.choices[0]?.message?.content);
@@ -67,10 +67,10 @@ console.log(resp.choices[0]?.message?.content);
 ### cURL
 
 ```bash
-curl -X POST https://kira-uncensored.onrender.com/v1/chat/completions \
+curl -X POST https://api.kira-devs.xyz/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "kira-uncensored",
+    "model": "kira/kirav1-uncensored",
     "messages": [{"role": "user", "content": "Say hello."}],
     "max_tokens": 64
   }'
@@ -107,7 +107,7 @@ The model service is a single generic image configured entirely by env vars:
 |-----|-------|
 | `MODEL_URL` | `https://huggingface.co/Mikael6767/Qwen2.5-0.5B-Instruct-uncensored-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-uncensored.Q4_K_M.gguf` |
 | `MODEL_PATH` | `/app/models/Qwen2.5-0.5B-Instruct-uncensored.Q4_K_M.gguf` |
-| `MODEL_ALIAS` | `kira-uncensored` |
+| `MODEL_ALIAS` | `kira/kirav1-uncensored` |
 | `CTX_SIZE` | `2048` |
 | `N_GPU_LAYERS` | `0` |
 | `N_THREADS` | `2` |
@@ -116,10 +116,20 @@ The model service is a single generic image configured entirely by env vars:
 
 | Key | Value |
 |-----|-------|
-| `MODEL_API_BASE_URL` | `https://kira-uncensored.onrender.com` |
-| `MODEL_NAME` | `kira-uncensored` |
+| `MODEL_API_BASE_URL` | `https://api.kira-devs.xyz` |
+| `MODEL_NAME` | `kira/kirav1-uncensored` |
 
 `MODEL_API_BASE_URL` may include or omit `/v1`; the proxy normalizes it. `GET /api/chat` lists the available model(s) and `POST /api/chat` forwards to the model service.
+
+## Custom domain
+
+`api.kira-devs.xyz` is attached to the model service. To point it at Render, add this DNS record at your domain's DNS provider:
+
+| Type | Name | Value |
+|------|------|-------|
+| CNAME | `api` | `kira-uncensored.onrender.com` |
+
+Then verify in the Render dashboard (service → Settings → Custom Domains → **Verify**). Render issues the TLS certificate automatically.
 
 ## Free-tier limitations (important)
 

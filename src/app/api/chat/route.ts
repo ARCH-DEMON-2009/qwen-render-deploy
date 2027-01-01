@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-const DEFAULT_MODEL = process.env.MODEL_NAME || "kira-uncensored"
+const DEFAULT_MODEL = process.env.MODEL_NAME || "kira/kirav1-uncensored"
 
 const DEFAULT_PERSONA =
   process.env.MODEL_SYSTEM_PROMPT ||
