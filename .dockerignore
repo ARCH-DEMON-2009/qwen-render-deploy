@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.env
+.env.*
+ideavo-server.log
+ideavo-build.log
+*.log
+render-llama/models
+models
