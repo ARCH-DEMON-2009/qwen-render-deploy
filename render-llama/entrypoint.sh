@@ -5,7 +5,8 @@ mkdir -p /app/models
 
 if [ ! -f "$MODEL_PATH" ]; then
   echo "Downloading GGUF model from $MODEL_URL ..."
-  curl -L --fail --retry 3 --connect-timeout 30 -o "$MODEL_PATH" "$MODEL_URL"
+  curl -L --fail --retry 5 --retry-delay 10 --connect-timeout 30 -o "$MODEL_PATH.part" "$MODEL_URL"
+  mv "$MODEL_PATH.part" "$MODEL_PATH"
   echo "Model downloaded."
 else
   echo "Model already present at $MODEL_PATH"

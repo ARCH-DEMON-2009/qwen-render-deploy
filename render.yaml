@@ -5,14 +5,17 @@ services:
     plan: free
     region: oregon
     dockerfilePath: ./render-llama/Dockerfile
+    dockerContext: ./render-llama
     healthCheckPath: /v1/models
     autoDeploy: true
     envVars:
       - key: MODEL_URL
         value: https://huggingface.co/bartowski/Qwen2.5-0.5B-GGUF/resolve/main/Qwen2.5-0.5B-Q4_K_M.gguf
+      - key: PORT
+        value: 10000
       - key: CTX_SIZE
         value: 2048
       - key: N_GPU_LAYERS
         value: 0
       - key: N_THREADS
-        value: 4
+        value: 2
