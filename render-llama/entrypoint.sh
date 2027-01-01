@@ -1,0 +1,25 @@
+#!/bin/bash
+set -e
+
+mkdir -p /app/models
+
+if [ ! -f "$MODEL_PATH" ]; then
+  echo "Downloading GGUF model from $MODEL_URL ..."
+  curl -L --fail --retry 3 --connect-timeout 30 -o "$MODEL_PATH" "$MODEL_URL"
+  echo "Model downloaded."
+else
+  echo "Model already present at $MODEL_PATH"
+fi
+
+MODEL_SIZE=$(du -h "$MODEL_PATH" | cut -f1)
+echo "Model size: $MODEL_SIZE"
+echo "Starting llama.cpp server on 0.0.0.0:${PORT} (ctx=${CTX_SIZE}, threads=${N_THREADS}, gpu_layers=${N_GPU_LAYERS})"
+
+exec /app/llama-server \
+  --model "$MODEL_PATH" \
+  --host 0.0.0.0 \
+  --port "${PORT}" \
+  --ctx-size "${CTX_SIZE}" \
+  --n-gpu-layers "${N_GPU_LAYERS}" \
+  --n-threads "${N_THREADS}" \
+  --embedding

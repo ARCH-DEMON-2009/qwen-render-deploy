@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: qwen-2-5-0-5b-api
+    env: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./render-llama/Dockerfile
+    healthCheckPath: /v1/models
+    autoDeploy: true
+    envVars:
+      - key: MODEL_URL
+        value: https://huggingface.co/bartowski/Qwen2.5-0.5B-GGUF/resolve/main/Qwen2.5-0.5B-Q4_K_M.gguf
+      - key: CTX_SIZE
+        value: 2048
+      - key: N_GPU_LAYERS
+        value: 0
+      - key: N_THREADS
+        value: 4
