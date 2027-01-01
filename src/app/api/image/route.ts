@@ -6,7 +6,7 @@ export async function POST(req: Request) {
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : ""
 
     if (!prompt) {
-      return NextResponse.json({ error: "prompt is required" }, { status: 400 })
+      return NextResponse.json({ error: "prompt is required" }, { status:400 })
     }
 
     const width = Math.min(Math.max(Number(body.width) || 512, 128), 1024)
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       `?width=${width}&height=${height}&nologo=true&seed=${seed}`
 
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 90_000)
+    const timer = setTimeout(() => controller.abort(), 100_000)
 
     let upstream: Response
     try {
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
 
     if (!upstream.ok) {
       return NextResponse.json(
-        { error: "Image generation failed" },
+        { error: `Image provider returned ${upstream.status}` },
         { status: 502 }
       )
     }
@@ -44,10 +44,13 @@ export async function POST(req: Request) {
         "Cache-Control": "no-store",
       },
     })
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
     return NextResponse.json(
-      { error: "Image generation failed" },
+      { error: `Image generation failed: ${message}` },
       { status: 502 }
     )
   }
 }
+
+export const maxDuration = 120
