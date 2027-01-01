@@ -14,6 +14,7 @@ WORKDIR /tmp/llama.cpp
 RUN git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp \
     && cmake -B build \
         -DLLAMA_BUILD_SERVER=ON \
+        -DBUILD_SHARED_LIBS=OFF \
         -DGGML_NATIVE=OFF \
         -DGGML_AVX=ON \
         -DGGML_AVX2=ON \
@@ -23,7 +24,7 @@ RUN git clone --depth 1 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
         -DGGML_CUDA=OFF \
         -DLLAMA_BUILD_UI=OFF \
         -DLLAMA_USE_PREBUILT_UI=OFF \
-    && cmake --build build --config Release --target llama-server -j1 \
+    && cmake --build build --config Release --target llama-server -j"$(nproc)" \
     && cp build/bin/llama-server /llama-server
 
 FROM ubuntu:22.04

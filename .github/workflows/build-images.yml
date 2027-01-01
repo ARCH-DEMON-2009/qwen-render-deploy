@@ -27,6 +27,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ghcr.io/arch-demon-2009/qwen-model-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   app:
     runs-on: ubuntu-latest
@@ -45,3 +47,5 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ghcr.io/arch-demon-2009/qwen-chat-app:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
