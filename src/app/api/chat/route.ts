@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server"
 
-type EndpointMap = Record<string, string>
-
-const DEFAULT_MODEL = process.env.MODEL_NAME || "kira"
+const DEFAULT_MODEL = process.env.MODEL_NAME || "kira-uncensored"
 
 const DEFAULT_PERSONA =
   process.env.MODEL_SYSTEM_PROMPT ||
@@ -14,45 +12,23 @@ function normalizeBase(base: string): string {
   return trimmed.endsWith("/v1") ? trimmed : `${trimmed}/v1`
 }
 
-function getEndpoints(): EndpointMap {
-  const raw = process.env.MODEL_ENDPOINTS
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as EndpointMap
-      const out: EndpointMap = {}
-      for (const [key, value] of Object.entries(parsed)) {
-        const normalized = normalizeBase(String(value))
-        if (normalized) out[key] = normalized
-      }
-      if (Object.keys(out).length > 0) return out
-    } catch {
-      // fall through to single endpoint
-    }
-  }
-
-  const single = normalizeBase(process.env.MODEL_API_BASE_URL || "")
-  return single ? { [DEFAULT_MODEL]: single } : {}
-}
-
 export async function GET() {
-  return NextResponse.json({ models: Object.keys(getEndpoints()) })
+  return NextResponse.json({ models: [DEFAULT_MODEL] })
 }
 
 export async function POST(req: Request) {
-  const endpoints = getEndpoints()
-  const fallbackName = endpoints[DEFAULT_MODEL] ? DEFAULT_MODEL : Object.keys(endpoints)[0]
+  const base = normalizeBase(process.env.MODEL_API_BASE_URL || "")
 
-  if (!fallbackName) {
+  if (!base) {
     return NextResponse.json(
-      { error: "No model endpoints configured" },
+      { error: "No model endpoint configured" },
       { status: 500 }
     )
   }
 
   try {
     const body = await req.json()
-    const requestedModel: string = body.model || fallbackName
-    const base = endpoints[requestedModel] || endpoints[fallbackName]
+    const requestedModel: string = body.model || DEFAULT_MODEL
 
     const incoming: Array<{ role: string; content: string }> = Array.isArray(
       body.messages

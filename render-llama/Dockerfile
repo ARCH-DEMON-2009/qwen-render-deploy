@@ -39,9 +39,9 @@ WORKDIR /app
 
 COPY --from=builder /llama-server /app/llama-server
 
-ENV MODEL_URL="https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf"
-ENV MODEL_PATH="/app/models/Qwen2.5-0.5B-Instruct-Q4_0.gguf"
-ENV MODEL_ALIAS="qwen2.5-0.5b"
+ENV MODEL_URL="https://huggingface.co/Mikael6767/Qwen2.5-0.5B-Instruct-uncensored-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-uncensored.Q4_K_M.gguf"
+ENV MODEL_PATH="/app/models/Qwen2.5-0.5B-Instruct-uncensored.Q4_K_M.gguf"
+ENV MODEL_ALIAS="kira-uncensored"
 ENV PORT="10000"
 ENV CTX_SIZE="2048"
 ENV N_GPU_LAYERS="0"
