@@ -22,7 +22,10 @@ export async function POST(req: Request) {
 
     let upstream: Response
     try {
-      upstream = await fetch(url, { signal: controller.signal })
+      upstream = await fetch(url, {
+        signal: controller.signal,
+        headers: { "User-Agent": "kira-app/1.0 (image client)" },
+      })
     } finally {
       clearTimeout(timer)
     }

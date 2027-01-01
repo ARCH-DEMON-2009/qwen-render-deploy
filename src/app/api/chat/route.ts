@@ -66,7 +66,10 @@ export async function POST(req: Request) {
 
     const response = await fetch(`${base}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "kira-app/1.0 (OpenAI-compatible client)",
+      },
       body: JSON.stringify({ ...body, model: requestedModel, messages }),
     })
 
